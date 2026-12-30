@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+  <title>Respira Livre — Controle de Tabaco</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Tabaco de enrolar</p>
+        <h1>Respira Livre</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="open-settings" class="btn-icon" type="button" aria-label="Metas e insumos">⚙️</button>
+      </div>
+    </header>
+
+    <section id="day1-banner" class="banner day1 hidden" role="status">
+      <div>
+        <strong>Dia 1 — Medição real</strong>
+        <p>Hoje é só para descobrir seu consumo real. Sem pressão de corte.</p>
+      </div>
+      <button id="finish-day1" class="btn-primary btn-sm" type="button">Definir meta</button>
+    </section>
+
+    <section id="suggestion-banner" class="banner hidden" role="status">
+      <div>
+        <strong>Meta sob controle</strong>
+        <p id="suggestion-text">Você manteve o ritmo. Quer reduzir sua meta diária em 1?</p>
+      </div>
+      <button id="accept-reduction" class="btn-primary btn-sm" type="button">Reduzir -1</button>
+    </section>
+
+    <section class="card hero-card">
+      <button class="pet-box mood-happy" id="pet-box" type="button" aria-live="polite" title="Toque para interagir">
+        <div class="pet-top-row">
+          <span id="pet-health-pill" class="pet-pill">20 min • Pulso</span>
+          <span id="pet-milestone-toast" class="pet-toast hidden">Novo marco!</span>
+        </div>
+        <svg class="pet-svg" id="pet-svg" viewBox="0 0 120 72" width="136" height="80" aria-hidden="true">
+          <g id="pet-eyes">
+            <path id="pet-eye-l" class="pet-stroke" d="M 32 28 Q 40 18 48 28" />
+            <path id="pet-eye-r" class="pet-stroke" d="M 72 28 Q 80 18 88 28" />
+          </g>
+          <path id="pet-mouth" class="pet-stroke" d="M 36 46 Q 60 66 84 46" />
+        </svg>
+        <span id="pet-mood-text" class="pet-mood">Respirando leve!</span>
+        <span id="pet-subtext" class="pet-subtext">Frequência cardíaca e pressão começam a cair.</span>
+        <span id="pet-hint" class="pet-hint">toque no bichinho</span>
+      </button>
+
+      <div class="hero-top">
+        <div>
+          <span class="label">Hoje</span>
+          <div class="counter-row">
+            <span id="today-count" class="big-number">0</span>
+            <span class="muted" id="goal-label-wrap">/ <span id="goal-display">10</span> meta</span>
+          </div>
+        </div>
+        <div class="timer-box">
+          <span class="label">Sem fumar há</span>
+          <strong id="timer-display">00:00:00</strong>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="status-message" class="status-text">Dentro da meta diária.</p>
+
+      <div class="actions-grid">
+        <button id="btn-add" class="btn-primary" type="button">+1 Cigarro</button>
+        <button id="btn-undo" class="btn-ghost" type="button">Desfazer (-1)</button>
+      </div>
+    </section>
+
+    <section class="kpis-grid">
+      <article class="card kpi">
+        <span class="label">Insumos poupados</span>
+        <strong id="saved-tobacco">0,0g</strong>
+        <small id="saved-extras-info">0 sedas • 0 filtros (7d)</small>
+      </article>
+      <article class="card kpi">
+        <span class="label">Ritmo de redução</span>
+        <strong id="step-plan-display">-1 / 3d</strong>
+        <small id="next-step-info">Aguardando Dia 1</small>
+      </article>
+    </section>
+
+    <section class="card health-card">
+      <div class="section-head">
+        <h2>Saúde em recuperação</h2>
+        <span id="health-stage-badge" class="badge">20 min</span>
+      </div>
+      <p id="health-title" class="health-title">Pulso e pressão</p>
+      <p id="health-desc" class="health-desc">Frequência cardíaca e pressão começam a cair.</p>
+      <div class="progress-track sm-track" aria-hidden="true">
+        <div id="health-progress-fill" class="progress-fill health-fill"></div>
+      </div>
+      <div class="health-foot">
+        <span id="health-eta" class="muted">Próximo marco</span>
+        <button id="btn-next-milestone" class="btn-chip" type="button">Ver lista</button>
+      </div>
+      <ul id="health-milestones-list" class="milestones-list hidden"></ul>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Estoque de insumos</h2>
+        <button id="btn-undo-stock" class="btn-outline btn-sm" type="button" disabled>Desfazer</button>
+      </div>
+
+      <div class="stock-list">
+        <div class="stock-item">
+          <div class="stock-meta">
+            <strong>Tabaco</strong>
+            <span id="stock-tobacco-text">35,0g restantes</span>
+          </div>
+          <div class="stock-controls">
+            <button class="btn-chip" data-restock="tobacco" type="button">+35g</button>
+          </div>
+        </div>
+
+        <div class="stock-item">
+          <div class="stock-meta">
+            <strong>Sedas</strong>
+            <span id="stock-papers-text">150 folhas restantes</span>
+          </div>
+          <div class="stock-controls">
+            <button class="btn-chip" data-restock="papers" type="button">+150</button>
+          </div>
+        </div>
+
+        <div class="stock-item">
+          <div class="stock-meta">
+            <strong>Filtros</strong>
+            <span id="stock-filters-text">120 unidades restantes</span>
+          </div>
+          <div class="stock-controls">
+            <button class="btn-chip" data-restock="filters" type="button">+120</button>
+          </div>
+        </div>
+      </div>
+      <p id="stock-feedback" class="stock-feedback">Reposições individuais — desfazer reverte o último clique.</p>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Últimos 7 dias</h2>
+        <span id="week-total" class="muted">0 cig.</span>
+      </div>
+      <div id="chart-7d" class="chart-7d" aria-label="Gráfico dos últimos 7 dias"></div>
+    </section>
+  </div>
+
+  <dialog id="settings-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="settings-form">
+      <div class="modal-head">
+        <h3>Metas e insumos</h3>
+        <button type="button" id="close-settings" class="btn-icon" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <p class="modal-section-title">Redução &amp; Dia 1</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="input-day1-mode" />
+          <span>Modo Dia 1 (apenas contabilizar hoje, sem meta)</span>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Meta diária atual</span>
+            <input type="number" id="input-goal" min="0" max="100" required />
+          </label>
+          <label class="field">
+            <span>Base de referência / dia</span>
+            <input type="number" id="input-baseline" min="1" max="100" required />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Reduzir (cigarros)</span>
+            <input type="number" id="input-reduce-step" min="0" max="10" required />
+          </label>
+          <label class="field">
+            <span>A cada (dias)</span>
+            <input type="number" id="input-reduce-every" min="1" max="30" required />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <p class="modal-section-title">Enrolado &amp; Insumos</p>
+        <label class="field">
+          <span>Gramas de tabaco por cigarro</span>
+          <input type="number" id="input-grams-per-cig" step="0.05" min="0.1" max="3" required />
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="input-track-prices" />
+          <span>Registrar preços separados (opcional)</span>
+        </label>
+
+        <div id="prices-fields" class="prices-grid hidden">
+          <label class="field">
+            <span>Tabaco (35g) R$</span>
+            <input type="number" id="input-price-tobacco" step="0.5" min="0" />
+          </label>
+          <label class="field">
+            <span>Sedas (3×50) R$</span>
+            <input type="number" id="input-price-papers" step="0.5" min="0" />
+          </label>
+          <label class="field">
+            <span>Filtros (120) R$</span>
+            <input type="number" id="input-price-filters" step="0.5" min="0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-section danger-zone">
+        <p class="modal-section-title danger-title">Reset e banco de dados</p>
+
+        <div class="switch-row">
+          <div>
+            <strong>Resetar ciclo local</strong>
+            <small>Limpa o celular e preserva o histórico na planilha.</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="switch-reset-local" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="db-reset-box">
+          <small>Exige 2 toques em até 5s para apagar o banco na planilha.</small>
+          <button type="button" id="reset-db-btn" class="btn-danger-ghost">Zerar banco de dados</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancel-settings" class="btn-ghost btn-sm">Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
