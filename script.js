@@ -636,3 +636,11 @@ setInterval(updateTimer, 1000);
 setInterval(() => { if (Math.random() < 0.65) blinkPet(); }, 4200);
 render();
 flushQueue().then(pullFromSheets);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("Falha ao registrar Service Worker:", err);
+    });
+  });
+}
